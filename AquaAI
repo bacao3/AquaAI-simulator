@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaAI Simulator</title>
+<style>
+  body { margin:0; font-family: sans-serif; background:#001f3f; color:white; }
+  #container { display:flex; height:100vh; }
+  #sonar { flex:1; background:#001f3f; position:relative; }
+  #aiPanel { flex:1; background:#003366; padding:10px; box-sizing:border-box; }
+  .fish { position:absolute; width:10px; height:10px; border-radius:50%; }
+  #menu { margin-bottom:10px; }
+  button { margin:2px; padding:5px 10px; font-size:14px; border:none; border-radius:4px; cursor:pointer; }
+  button:hover { background:#555; }
+  #info { margin-top:10px; font-size:16px; line-height:1.5em; }
+</style>
+</head>
+<body>
+<div id="container">
+  <div id="sonar"></div>
+  <div id="aiPanel">
+    <div id="menu">
+      <button onclick="setTechnique('Jigging')">Jigging</button>
+      <button onclick="setTechnique('Tenya')">Tenya</button>
+      <button onclick="setTechnique('Καθετή')">Καθετή</button>
+      <button onclick="setTechnique('Συρτή')">Συρτή</button>
+    </div>
+    <h2>AquaAI Simulator</h2>
+    <div id="info">
+      <div>Τεχνική: <span id="technique">Jigging</span></div>
+      <div>Βάθος: <span id="depth">15.2 m</span></div>
+      <div>Θερμοκρασία: <span id="temp">18°C</span></div>
+      <div>Τύπος βυθού: <span id="bottom">Λάσπη</span></div>
+      <div>Ψάρια ανιχνευμένα: <span id="fishCount">3</span></div>
+      <div>Πρόταση: <span id="suggestion">Slow pitch jig 120g</span></div>
+    </div>
+  </div>
+</div>
+<script>
+let technique = 'Jigging';
+let sonar = document.getElementById('sonar');
+let depthEl = document.getElementById('depth');
+let tempEl = document.getElementById('temp');
+let bottomEl = document.getElementById('bottom');
+let fishCountEl = document.getElementById('fishCount');
+let suggestionEl = document.getElementById('suggestion');
+let techniqueEl = document.getElementById('technique');
+
+const bottoms = ['Λάσπη','Πέτρα','Φυκιάδα','Άμμος'];
+const fishSuggestions = {
+  'Jigging':'Slow pitch jig 120g',
+  'Tenya':'Tenya 20g, μαλακό δόλωμα',
+  'Καθετή':'Καθετή με ζωντανό δόλωμα',
+  'Συρτή':'Συρτή βυθού 2.5 κόμβοι'
+};
+
+function setTechnique(t){
+  technique = t;
+  techniqueEl.textContent = t;
+  suggestionEl.textContent = fishSuggestions[t];
+}
+
+function random(min,max){ return Math.random()*(max-min)+min; }
+
+function updateSimulator(){
+  // depth/temp
+  depthEl.textContent = (random(10,30)).toFixed(1)+' m';
+  tempEl.textContent = (random(15,22)).toFixed(1)+'°C';
+  bottomEl.textContent = bottoms[Math.floor(random(0,bottoms.length))];
+  fishCountEl.textContent = Math.floor(random(0,6));
+
+  // sonar fish
+  sonar.innerHTML = '';
+  for(let i=0;i<fishCountEl.textContent;i++){
+    let fish = document.createElement('div');
+    fish.className='fish';
+    fish.style.background = ['#FF4136','#FFDC00','#2ECC40'][Math.floor(random(0,3))];
+    fish.style.top = random(10,sonar.clientHeight-20)+'px';
+    fish.style.left = random(10,sonar.clientWidth-20)+'px';
+    sonar.appendChild(fish);
+  }
+}
+
+setInterval(updateSimulator,1000);
+</script>
+</body>
+</html>
